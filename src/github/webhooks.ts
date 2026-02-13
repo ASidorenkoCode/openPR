@@ -39,11 +39,13 @@ webhookRouter.post("/webhooks/github", async (req: Request, res: Response) => {
   const event = req.headers["x-github-event"] as string;
   const payload = req.body;
 
+  console.log(`Received webhook: ${event} (action: ${payload.action})`);
   res.status(200).send("OK");
 
   try {
     switch (event) {
       case "pull_request":
+        console.log(`Handling pull_request.${payload.action} for ${payload.repository?.full_name}#${payload.pull_request?.number}`);
         await handlePullRequest(payload);
         break;
       case "pull_request_review":
@@ -89,6 +91,24 @@ async function handlePullRequest(payload: any): Promise<void> {
       for (const reviewer of pr.requested_reviewers ?? []) {
         await addGitHubUserToThread(thread.id, reviewer.login);
       }
+      break;
+    }
+
+    case "synchronize": {
+      const existing = queries.getPrThread(repo, prNumber);
+      if (!existing) return;
+
+      const commits = payload.after ? payload.after.slice(0, 7) : "new";
+      const embed = new EmbedBuilder()
+        .setTitle("New commits pushed")
+        .setURL(pr.html_url)
+        .setColor(0x58a6ff)
+        .setDescription(
+          `**${pr.user.login}** pushed ${commits !== "new" ? `commit \`${commits}\`` : "new commits"} to \`${pr.head.ref}\``,
+        )
+        .setTimestamp();
+
+      await postEmbedToThread(existing.discord_thread_id, embed);
       break;
     }
 

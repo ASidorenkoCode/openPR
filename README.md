@@ -15,6 +15,13 @@ Discord bot that creates private threads for GitHub PRs with OAuth account linki
 - Auto-adds PR author and reviewers to threads
 - Syncs comments, reviews, and merge/close events
 
+## Local Testing
+
+Use [ngrok](https://ngrok.com) to expose your local server for webhooks:
+```bash
+ngrok http 3000
+```
+
 ## Docker
 
 ```bash
