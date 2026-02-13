@@ -8,6 +8,13 @@ Discord bot that creates private threads for GitHub PRs with OAuth account linki
 2. `npm install`
 3. `npm run dev`
 
+## Features
+
+- Private threads per PR with rich embeds
+- GitHub OAuth account linking
+- Auto-adds PR author and reviewers to threads
+- Syncs comments, reviews, and merge/close events
+
 ## Docker
 
 ```bash
